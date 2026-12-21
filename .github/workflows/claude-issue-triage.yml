@@ -69,7 +69,13 @@ jobs:
                - Prioridad (exactamente 1): priority:high, priority:medium, priority:low
                - needs-info: solo si falta información para diagnosticar.
                Usá `gh issue edit ${{ github.event.issue.number }} --add-label "..."` y, si el issue ya tenía labels de este set que ya no aplican, quitálos con `--remove-label "..."`. No toques labels fuera del set.
-            4. Escribí el diagnóstico en el archivo /tmp/diagnostico.md con este formato:
+            4. Escribí el diagnóstico en el archivo /tmp/diagnostico.md usando GitHub Flavored Markdown válido:
+               - Sin sangría al inicio de las líneas (la sangría de esta plantilla NO va en el archivo).
+               - Línea en blanco antes y después de cada encabezado, lista, tabla o bloque de código.
+               - Saltos de línea reales (nunca `\n` literales), sin envolver todo el contenido en un bloque de código.
+               - Código, rutas y funciones con backticks; fragmentos de varias líneas en bloques ```js.
+               - Listas con `-` o `1.`; tablas GFM solo si aportan claridad.
+               Formato:
 
                ## 🤖 Diagnóstico de Claude
 
