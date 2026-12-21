@@ -261,6 +261,7 @@ function togglePause() {
 }
 
 function loop(ts) {
+  if (gameOver || paused) return;
   const dt = ts - lastTime;
   lastTime = ts;
   dropAccum += dt;
@@ -273,6 +274,8 @@ function loop(ts) {
     }
   }
   draw();
+  // endGame() dentro de este frame no puede cancelar el RAF en curso: cortar acá
+  if (gameOver) return;
   animId = requestAnimationFrame(loop);
 }
 
