@@ -21,7 +21,7 @@ python -m http.server 8000   # then http://localhost:8000
 - `style.css` — dark/retro theme.
 
 Key mechanics in `game.js`:
-- Board is `ROWS×COLS` matrix; cell = `0` or piece type index 1–8, which indexes both `PIECES` and `COLORS` (index 0 is `null`). Piece shape matrices store their type index as the cell value.
+- Board is `ROWS×COLS` matrix; cell = `0` or piece type index 1–9 (1–8 random pieces, 9 = `BOMB` power-up: 1×1, spawned via `BOMB_CHANCE` / guaranteed by `BOMB_GUARANTEE` in `randomPiece`, `R` → `detonate()` clears 5×5; an undetonated bomb is discarded in `lockPiece`), which indexes both `PIECES` and `COLORS` (index 0 is `null`). Piece shape matrices store their type index as the cell value.
 - `collide(shape, x, y)` is the single collision check used for movement, rotation, ghost, spawn (spawn collision → `endGame()`).
 - Rotation: `rotateCW` (clockwise only) + `tryRotate` with simple horizontal kicks `[0,-1,1,-2,2]` (not SRS).
 - Loop: `requestAnimationFrame` accumulating `dt` into `dropAccum` vs `dropInterval`. Pause/game over cancel the RAF via `animId`; resume resets `lastTime` and calls `loop` directly.

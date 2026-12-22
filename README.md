@@ -35,6 +35,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 
 - Tablero de **10 × 20** celdas.
 - Las **7 piezas estándar** (I, O, T, S, Z, J, L) con colores diferenciados, más una **pieza especial X**: un anillo de 3 × 3 con hueco central, en rojo de peligro.
+- **Power-up bomba** 💣: pieza de 1 × 1 que aparece al azar (3 % por pieza, garantizada al menos una vez por partida antes de la pieza 30). Al presionar `R` mientras cae destruye un área de 5 × 5 a su alrededor (+10 puntos × nivel por bloque). Si aterriza sin detonar, se pierde.
 - **Rotación** con _wall kicks_ básicos (pequeños desplazamientos para que la pieza pueda rotar pegada a la pared).
 - **Soft drop** (bajada acelerada) y **hard drop** (caída instantánea).
 - **Pieza fantasma** (_ghost piece_): muestra dónde aterrizará la pieza actual.
@@ -84,6 +85,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `↑` o `X` | Rotar la pieza en sentido horario |
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
+| `R`       | Detonar la bomba (power-up)       |
 | `P`       | Pausar / reanudar                 |
 | `S`       | Cambiar tema claro / oscuro       |
 

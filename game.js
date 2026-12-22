@@ -14,6 +14,7 @@ const COLORS = [
   '#64b5f6', // J - light blue
   '#ffb74d', // L - orange
   '#d50000', // X - rojo peligro
+  '#424242', // B - bomba (power-up)
 ];
 
 const PIECES = [
@@ -26,7 +27,15 @@ const PIECES = [
   [[6,0,0],[6,6,6],[0,0,0]],                  // J
   [[0,0,7],[7,7,7],[0,0,0]],                  // L
   [[8,8,8],[8,0,8],[8,8,8]],                  // X - anillo 3x3 con hueco central
+  [[9]],                                      // B - bomba (power-up)
 ];
+
+const NORMAL_PIECES = 8;      // tipos 1–8 salen al azar; la bomba va aparte
+const BOMB = 9;
+const BOMB_CHANCE = 0.03;     // probabilidad por pieza
+const BOMB_GUARANTEE = 30;    // si no salió antes, la pieza N° 30 es bomba
+const BOMB_RADIUS = 2;        // área 5x5
+const BOMB_SCORE = 10;        // puntos por bloque destruido
 
 const LINE_SCORES = [0, 100, 300, 500, 800];
 
@@ -44,6 +53,7 @@ const restartBtn = document.getElementById('restart-btn');
 const themeBtn = document.getElementById('theme-toggle');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let pieceCount, bombSpawned;
 
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -68,7 +78,14 @@ function createBoard() {
 }
 
 function randomPiece() {
-  const type = Math.floor(Math.random() * (PIECES.length - 1)) + 1;
+  pieceCount++;
+  let type;
+  if (!bombSpawned && pieceCount >= BOMB_GUARANTEE || Math.random() < BOMB_CHANCE) {
+    type = BOMB;
+    bombSpawned = true;
+  } else {
+    type = Math.floor(Math.random() * NORMAL_PIECES) + 1;
+  }
   const shape = PIECES[type].map(row => [...row]);
   return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 };
 }
@@ -157,8 +174,26 @@ function softDrop() {
 }
 
 function lockPiece() {
-  merge();
-  clearLines();
+  // una bomba que aterriza sin detonar se pierde (no queda en el tablero)
+  if (current.type !== BOMB) {
+    merge();
+    clearLines();
+  }
+  spawn();
+}
+
+function detonate() {
+  if (current.type !== BOMB) return;
+  let destroyed = 0;
+  for (let r = current.y - BOMB_RADIUS; r <= current.y + BOMB_RADIUS; r++) {
+    if (r < 0 || r >= ROWS) continue;
+    for (let c = current.x - BOMB_RADIUS; c <= current.x + BOMB_RADIUS; c++) {
+      if (c < 0 || c >= COLS || !board[r][c]) continue;
+      board[r][c] = 0;
+      destroyed++;
+    }
+  }
+  score += destroyed * BOMB_SCORE * level;
   spawn();
 }
 
@@ -186,6 +221,12 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   // highlight
   context.fillStyle = 'rgba(255,255,255,0.12)';
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  if (colorIndex === BOMB) {
+    context.font = `${Math.floor(size * 0.7)}px sans-serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText('💣', x * size + size / 2, y * size + size / 2 + 1);
+  }
   context.globalAlpha = 1;
 }
 
@@ -291,6 +332,8 @@ function init() {
   dropInterval = 1000;
   dropAccum = 0;
   lastTime = performance.now();
+  pieceCount = 0;
+  bombSpawned = false;
   next = randomPiece();
   spawn();
   updateHUD();
@@ -316,6 +359,9 @@ document.addEventListener('keydown', e => {
     case 'ArrowUp':
     case 'KeyX':
       tryRotate();
+      break;
+    case 'KeyR':
+      detonate();
       break;
     case 'Space':
       e.preventDefault();
