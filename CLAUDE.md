@@ -17,7 +17,9 @@ python -m http.server 8000   # then http://localhost:8000
 ## Architecture
 
 - `index.html` — DOM: `#board` canvas (300×600), side panel (`#score`, `#lines`, `#level`, `#next-canvas` 120×120), and a single `#overlay` reused for both PAUSA and GAME OVER (toggled via `.hidden` class).
-- `game.js` — all logic, global mutable state (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `dropInterval`, `animId`…). Script loads at end of `<body>` and calls `init()` immediately; `init()` is also the restart handler.
+- `game.js` — all logic, global mutable state (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `dropInterval`, `animId`, `combo`, `maxCombo`…). Loads at end of `<body>` but does NOT start a game: `gameOver = true` until the start screen's Jugar button calls `init()`; `init()` is also the restart handler. Keydown ignores events whose target is an `<input>`/`<textarea>`.
+- `records.js` (sets `window.Records`) — local high-score table (`localStorage` key `records`: `{top: [{name, score, lines, combo, date}] ×5, bestCombo, maxLines, lastName}`, parsed defensively). Loaded **after** `game.js` (uses `init()`); `game.js` calls `Records.onNewGame()` from `init()` and `Records.onGameOver({score, lines, combo})` from `endGame()` (guarded with `window.Records`; if records.js is missing, game.js falls back to `init()` on `load`). Owns `#start-screen` (overlay with table + Jugar, shown on load) and `#gameover-records` inside `#overlay` (name input if score enters top 5, preview row highlighted; Enter/Guardar saves; restarting without saving auto-saves with the default name). Names are rendered via `textContent`.
+- Combo: `clearLines()` increments `combo` when a lock clears lines, resets it to 0 otherwise (also when a bomb lands undetonated); `maxCombo` is the game's max.
 - `style.css` — dark/retro theme.
 
 Key mechanics in `game.js`:

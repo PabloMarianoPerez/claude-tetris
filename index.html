@@ -54,12 +54,34 @@
         <div class="overlay-box">
           <p id="overlay-title">GAME OVER</p>
           <p id="overlay-score"></p>
+          <div id="gameover-records" class="records hidden">
+            <p id="record-msg"></p>
+            <div id="record-form" class="record-form hidden">
+              <input id="record-name" type="text" maxlength="12" placeholder="Tu nombre" autocomplete="off" spellcheck="false" />
+              <button id="record-save-btn" type="button">Guardar</button>
+            </div>
+            <table id="gameover-records-table" class="records-table"></table>
+            <div id="gameover-stats" class="records-stats"></div>
+            <button id="gameover-reset-btn" type="button" class="records-reset">Resetear records</button>
+          </div>
           <button id="restart-btn">Reiniciar</button>
+        </div>
+      </div>
+
+      <div id="start-screen" class="overlay start-screen hidden">
+        <div class="overlay-box records">
+          <p class="start-title">RECORDS</p>
+          <table id="start-records" class="records-table"></table>
+          <div id="start-stats" class="records-stats"></div>
+          <button id="play-btn" type="button">Jugar</button>
+          <button id="start-reset-btn" type="button" class="records-reset">Resetear records</button>
         </div>
       </div>
     </div>
   </div>
 
   <script src="game.js"></script>
+  <!-- records.js va después de game.js: usa init() y es invocado desde endGame()/init() -->
+  <script src="records.js"></script>
 </body>
 </html>
