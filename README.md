@@ -42,7 +42,9 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Vista previa** de la siguiente pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
-- **Pausa** y **Game Over** con opción de reinicio.
+- **Menú de pausa** (`P` / `Esc`): reanudar, reiniciar, ver controles y elegir el **nivel inicial** (1–10, se guarda en `localStorage` y se aplica al reiniciar). Navegable con `↑`/`↓`/`Enter`; los inputs del juego quedan bloqueados mientras está abierto.
+- **Game Over** con opción de reinicio.
+- **Skins** seleccionables (arriba a la derecha): **Retro**, **Neon** (fondo negro con brillo), **Pastel** (colores suaves y bordes redondeados) y **Pixel art** (textura de sub-píxeles). La elección se guarda en `localStorage` y se aplica al instante, incluso en pausa.
 - **Pantalla de inicio** y **tabla de records** local (`localStorage`): top 5 con nombre del jugador (se pide al terminar si la puntuación entra en el top, resaltando la fila), mejor combo (locks consecutivos que limpian líneas) y líneas máximas. Botón para resetear records.
 
 ---
@@ -87,7 +89,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
 | `R`       | Detonar la bomba (power-up)       |
-| `P`       | Pausar / reanudar                 |
+| `P` / `Esc` | Abrir / cerrar el menú de pausa |
 | `S`       | Cambiar tema claro / oscuro       |
 
 ---
@@ -102,7 +104,7 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un overlay `#overlay` para **GAME OVER** y otro `#pause-menu` para el menú de pausa (lógica en `pause-menu.js`).
 
 ### 2. `style.css`
 
@@ -164,6 +166,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 03-tetris/
 ├── index.html      # Estructura del DOM y canvas
 ├── style.css       # Estilos del juego (dark theme)
+├── skins.js        # Skins visuales (paletas + función de dibujo de bloques)
 ├── game.js         # Toda la lógica del Tetris (~300 líneas)
 ├── records.js      # Pantalla de inicio y tabla de records (localStorage)
 └── README.md
@@ -180,7 +183,7 @@ Algunos parámetros fáciles de tunear en `game.js`:
 | `COLS`         | Columnas del tablero                     | `10`                  |
 | `ROWS`         | Filas del tablero                        | `20`                  |
 | `BLOCK`        | Tamaño en píxeles de cada celda          | `30`                  |
-| `COLORS`       | Paleta de colores por tipo de pieza      | 8 colores             |
+| `SKINS`        | Paletas y dibujo por skin (`skins.js`)   | `retro`               |
 | `LINE_SCORES`  | Puntos por 1, 2, 3 o 4 líneas eliminadas | `[0,100,300,500,800]` |
 | `dropInterval` | Velocidad inicial de caída en ms         | `1000`                |
 

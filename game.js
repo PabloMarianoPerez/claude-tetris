@@ -4,18 +4,7 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#64b5f6', // J - light blue
-  '#ffb74d', // L - orange
-  '#d50000', // X - rojo peligro
-  '#424242', // B - bomba (power-up)
-];
+// colores y función de dibujo de bloques: ver SKINS en skins.js (activeSkin)
 
 const PIECES = [
   null,
@@ -56,6 +45,11 @@ let board, current, next, score, lines, level, paused, gameOver, lastTime, dropA
 let pieceCount, bombSpawned;
 let combo, maxCombo;          // locks consecutivos que limpian líneas / máximo de la partida
 gameOver = true;              // hasta pulsar Jugar en la pantalla de inicio (records.js) no hay partida
+let startLevel = 1; // fijado en init() desde el menú de pausa (pause-menu.js)
+
+function speedFor(lvl) {
+  return Math.max(100, 1000 - (lvl - 1) * 90);
+}
 
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -148,8 +142,8 @@ function clearLines() {
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
-    level = Math.floor(lines / 10) + 1;
-    dropInterval = Math.max(100, 1000 - (level - 1) * 90);
+    level = Math.max(startLevel, Math.floor(lines / 10) + 1);
+    dropInterval = speedFor(level);
     updateHUD();
   }
 }
@@ -220,13 +214,8 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  activeSkin.drawBlock(context, x, y, activeSkin.colors[colorIndex], size);
   if (colorIndex === BOMB) {
     context.font = `${Math.floor(size * 0.7)}px sans-serif`;
     context.textAlign = 'center';
@@ -237,7 +226,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = cssVar('--grid');
+  ctx.strokeStyle = activeSkin.grid || cssVar('--grid');
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -300,13 +289,13 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    PauseMenu.close();
+    dropAccum = 0; // la pieza no cae de golpe al volver
     lastTime = performance.now();
     loop(lastTime);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    PauseMenu.open();
   }
 }
 
@@ -333,10 +322,11 @@ function init() {
   board = createBoard();
   score = 0;
   lines = 0;
-  level = 1;
+  startLevel = PauseMenu.getStartLevel();
+  level = startLevel;
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = speedFor(level);
   dropAccum = 0;
   lastTime = performance.now();
   pieceCount = 0;
@@ -348,6 +338,7 @@ function init() {
   spawn();
   updateHUD();
   overlay.classList.add('hidden');
+  PauseMenu.close();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -355,7 +346,7 @@ function init() {
 document.addEventListener('keydown', e => {
   // tipeando en un campo de texto (nombre del record): no disparar acciones del juego
   if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
   if (e.code === 'KeyS') { toggleTheme(); return; }
   if (paused || gameOver) return;
   switch (e.code) {

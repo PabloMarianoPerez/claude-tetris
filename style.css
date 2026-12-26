@@ -226,6 +226,153 @@ kbd {
   border-color: var(--accent);
 }
 
+/* ---- Menú de pausa ---- */
+.pause-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 24px 28px;
+  min-width: 240px;
+  gap: 10px;
+  align-items: stretch;
+  box-shadow: 0 0 40px var(--board-shadow);
+}
+
+#pm-title {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.pm-item {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+button.pm-item.selected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--btn-text);
+}
+
+.pm-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: default;
+}
+
+.pm-level.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.pm-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pm-stepper button {
+  background: var(--kbd-bg);
+  color: var(--kbd-text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 4px;
+  width: 26px;
+  height: 24px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pm-stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+#pm-level-value {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 18px;
+  color: var(--accent);
+  min-width: 22px;
+  text-align: center;
+}
+
+.pm-controls {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 4px;
+  text-align: left;
+}
+
+.pm-controls.hidden {
+  display: none;
+}
+
+.pm-controls li {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pm-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ---- Skins ---- */
+#skin-picker {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label);
+  letter-spacing: 1px;
+}
+
+#skin-select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#skin-select:hover,
+#skin-select:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Neon: fondo negro en ambos canvas, en tema claro y oscuro */
+:root[data-skin="neon"] #board,
+:root[data-skin="neon"] #next-canvas {
+  background: #000;
+}
+
 /* ---- Records ---- */
 .records {
   width: 260px;
