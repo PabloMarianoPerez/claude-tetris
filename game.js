@@ -43,6 +43,8 @@ const themeBtn = document.getElementById('theme-toggle');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let pieceCount, bombSpawned;
+let combo, maxCombo;          // locks consecutivos que limpian líneas / máximo de la partida
+gameOver = true;              // hasta pulsar Jugar en la pantalla de inicio (records.js) no hay partida
 let startLevel = 1; // fijado en init() desde el menú de pausa (pause-menu.js)
 
 function speedFor(lvl) {
@@ -135,6 +137,8 @@ function clearLines() {
       r++;
     }
   }
+  combo = cleared ? combo + 1 : 0;
+  maxCombo = Math.max(maxCombo, combo);
   if (cleared) {
     lines += cleared;
     score += (LINE_SCORES[cleared] || 0) * level;
@@ -172,6 +176,8 @@ function lockPiece() {
   if (current.type !== BOMB) {
     merge();
     clearLines();
+  } else {
+    combo = 0;
   }
   spawn();
 }
@@ -276,6 +282,7 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  if (window.Records) Records.onGameOver({ score, lines, combo: maxCombo });
 }
 
 function togglePause() {
@@ -324,6 +331,9 @@ function init() {
   lastTime = performance.now();
   pieceCount = 0;
   bombSpawned = false;
+  combo = 0;
+  maxCombo = 0;
+  if (window.Records) Records.onNewGame();
   next = randomPiece();
   spawn();
   updateHUD();
@@ -334,6 +344,8 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  // tipeando en un campo de texto (nombre del record): no disparar acciones del juego
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
   if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
   if (e.code === 'KeyS') { toggleTheme(); return; }
   if (paused || gameOver) return;
@@ -369,4 +381,6 @@ let savedTheme = 'dark';
 try { savedTheme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (e) { /* ignorar */ }
 setTheme(savedTheme, false);
 
-init();
+// la partida arranca desde el botón Jugar de la pantalla de inicio (records.js);
+// si records.js no cargó o falló, arrancar directamente como antes
+window.addEventListener('load', () => { if (!window.Records) init(); });

@@ -45,6 +45,7 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Menú de pausa** (`P` / `Esc`): reanudar, reiniciar, ver controles y elegir el **nivel inicial** (1–10, se guarda en `localStorage` y se aplica al reiniciar). Navegable con `↑`/`↓`/`Enter`; los inputs del juego quedan bloqueados mientras está abierto.
 - **Game Over** con opción de reinicio.
 - **Skins** seleccionables (arriba a la derecha): **Retro**, **Neon** (fondo negro con brillo), **Pastel** (colores suaves y bordes redondeados) y **Pixel art** (textura de sub-píxeles). La elección se guarda en `localStorage` y se aplica al instante, incluso en pausa.
+- **Pantalla de inicio** y **tabla de records** local (`localStorage`): top 5 con nombre del jugador (se pide al terminar si la puntuación entra en el top, resaltando la fila), mejor combo (locks consecutivos que limpian líneas) y líneas máximas. Botón para resetear records.
 
 ---
 
@@ -126,6 +127,8 @@ Contiene toda la lógica del juego. A grandes rasgos:
 ### Flujo del juego
 
 ```
+[records.js] pantalla de inicio (tabla de records) → botón Jugar → init()
+
 init()
   ├─ createBoard()                  → matriz vacía
   ├─ next = randomPiece()
@@ -141,7 +144,7 @@ init()
    keydown → mover / rotar / soft-drop / hard-drop / pausa
 ```
 
-Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara `endGame()` y se muestra el overlay de **Game Over**.
+Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara `endGame()` y se muestra el overlay de **Game Over**, que (vía `records.js`) pide el nombre si la puntuación entra en el top 5 y muestra la tabla de records.
 
 ---
 
@@ -165,6 +168,7 @@ Cuando una pieza recién generada ya colisiona al aparecer (`spawn`), se dispara
 ├── style.css       # Estilos del juego (dark theme)
 ├── skins.js        # Skins visuales (paletas + función de dibujo de bloques)
 ├── game.js         # Toda la lógica del Tetris (~300 líneas)
+├── records.js      # Pantalla de inicio y tabla de records (localStorage)
 └── README.md
 ```
 
