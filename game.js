@@ -4,18 +4,7 @@ const COLS = 10;
 const ROWS = 20;
 const BLOCK = 30;
 
-const COLORS = [
-  null,
-  '#4dd0e1', // I - cyan
-  '#ffd54f', // O - yellow
-  '#ba68c8', // T - purple
-  '#81c784', // S - green
-  '#e57373', // Z - red
-  '#64b5f6', // J - light blue
-  '#ffb74d', // L - orange
-  '#d50000', // X - rojo peligro
-  '#424242', // B - bomba (power-up)
-];
+// colores y función de dibujo de bloques: ver SKINS en skins.js (activeSkin)
 
 const PIECES = [
   null,
@@ -214,13 +203,8 @@ function updateHUD() {
 
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = COLORS[colorIndex];
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
+  activeSkin.drawBlock(context, x, y, activeSkin.colors[colorIndex], size);
   if (colorIndex === BOMB) {
     context.font = `${Math.floor(size * 0.7)}px sans-serif`;
     context.textAlign = 'center';
@@ -231,7 +215,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = cssVar('--grid');
+  ctx.strokeStyle = activeSkin.grid || cssVar('--grid');
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
