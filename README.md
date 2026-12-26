@@ -42,7 +42,8 @@ Es una versión jugable del Tetris clásico con todas las mecánicas que esperar
 - **Vista previa** de la siguiente pieza.
 - **Sistema de puntuación** clásico de Tetris (100 / 300 / 500 / 800 multiplicado por nivel).
 - **Niveles** que aumentan cada 10 líneas y aceleran la caída.
-- **Pausa** y **Game Over** con opción de reinicio.
+- **Menú de pausa** (`P` / `Esc`): reanudar, reiniciar, ver controles y elegir el **nivel inicial** (1–10, se guarda en `localStorage` y se aplica al reiniciar). Navegable con `↑`/`↓`/`Enter`; los inputs del juego quedan bloqueados mientras está abierto.
+- **Game Over** con opción de reinicio.
 - **Skins** seleccionables (arriba a la derecha): **Retro**, **Neon** (fondo negro con brillo), **Pastel** (colores suaves y bordes redondeados) y **Pixel art** (textura de sub-píxeles). La elección se guarda en `localStorage` y se aplica al instante, incluso en pausa.
 
 ---
@@ -87,7 +88,7 @@ Después abre `http://localhost:8000` en el navegador.
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
 | `R`       | Detonar la bomba (power-up)       |
-| `P`       | Pausar / reanudar                 |
+| `P` / `Esc` | Abrir / cerrar el menú de pausa |
 | `S`       | Cambiar tema claro / oscuro       |
 
 ---
@@ -102,7 +103,7 @@ Define la estructura visual:
 
 - Un `<canvas id="board">` de **300 × 600** píxeles donde se renderiza el tablero.
 - Un panel lateral con `SCORE`, `LINES`, `LEVEL`, vista de la siguiente pieza y la lista de controles.
-- Un overlay para los estados **PAUSA** y **GAME OVER**.
+- Un overlay `#overlay` para **GAME OVER** y otro `#pause-menu` para el menú de pausa (lógica en `pause-menu.js`).
 
 ### 2. `style.css`
 

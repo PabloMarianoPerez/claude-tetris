@@ -16,7 +16,8 @@ python -m http.server 8000   # then http://localhost:8000
 
 ## Architecture
 
-- `index.html` — DOM: `#board` canvas (300×600), side panel (`#score`, `#lines`, `#level`, `#next-canvas` 120×120), and a single `#overlay` reused for both PAUSA and GAME OVER (toggled via `.hidden` class).
+- `index.html` — DOM: `#board` canvas (300×600), side panel (`#score`, `#lines`, `#level`, `#next-canvas` 120×120), `#overlay` for GAME OVER and a separate `#pause-menu` overlay (both toggled via `.hidden` class).
+- `pause-menu.js` — pause menu (`PauseMenu.open/close/getStartLevel`). Loaded **before** `game.js` so its capture-phase `window` keydown listener runs first: while open it swallows every key except `S` (↑↓ select, Enter activates (Space deliberately does not), ←→ change start level, `P`/`Esc` resume); after closing it also drops auto-repeat keydowns until the next keyup. Only touches `game.js` globals (`init`, `togglePause`, `paused`) at event time. Start level 1–10 persisted in `localStorage.startLevel`.
 - `game.js` — all logic, global mutable state (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `dropInterval`, `animId`…). Script loads at end of `<body>` and calls `init()` immediately; `init()` is also the restart handler.
 - `skins.js` — loaded before `game.js`. `SKINS = {retro, neon, pastel, pixel}`, each `{ name, colors[10] (index 0 null), grid?, drawBlock(context, x, y, color, size) }`. Global `activeSkin`; `setSkin(id)` sets `data-skin` on `<html>` + localStorage `skin`. `#skin-select` (filled from `SKINS`, blurred on change) redraws `draw()`+`drawNext()` so it works paused/game over. A skin's `drawBlock` must reset any `shadowBlur` it sets.
 - `style.css` — dark/retro theme (light via `data-theme`); `/* ---- Skins ---- */` block at the end (Neon forces black canvas bg via `:root[data-skin="neon"]`).
@@ -26,9 +27,9 @@ Key mechanics in `game.js`:
 - `drawBlock` (game.js) is the single block draw entry: sets `globalAlpha`, delegates to `activeSkin.drawBlock`, then draws the 💣 emoji for BOMB (all skins). `drawGrid` uses `activeSkin.grid || --grid`.
 - `collide(shape, x, y)` is the single collision check used for movement, rotation, ghost, spawn (spawn collision → `endGame()`).
 - Rotation: `rotateCW` (clockwise only) + `tryRotate` with simple horizontal kicks `[0,-1,1,-2,2]` (not SRS).
-- Loop: `requestAnimationFrame` accumulating `dt` into `dropAccum` vs `dropInterval`. Pause/game over cancel the RAF via `animId`; resume resets `lastTime` and calls `loop` directly.
+- Loop: `requestAnimationFrame` accumulating `dt` into `dropAccum` vs `dropInterval`. Pause (`P`/`Esc`, `togglePause` → `PauseMenu.open/close`; no-op on game over) and game over cancel the RAF via `animId`; resume resets `lastTime` and `dropAccum` and calls `loop` directly.
 - Lock flow: `lockPiece()` → `merge()` → `clearLines()` (updates score/level/speed) → `spawn()`.
-- Scoring: `LINE_SCORES[n] * level`; soft drop +1/row, hard drop +2/cell. Level = `floor(lines/10)+1`; `dropInterval = max(100, 1000 - (level-1)*90)`.
+- Scoring: `LINE_SCORES[n] * level`; soft drop +1/row, hard drop +2/cell. `init()` reads `startLevel = PauseMenu.getStartLevel()`; Level = `max(startLevel, floor(lines/10)+1)`; `dropInterval = speedFor(level)` = `max(100, 1000 - (level-1)*90)`.
 
 ## Gotcha
 

@@ -49,7 +49,7 @@
             <li><kbd>↓</kbd> bajar</li>
             <li><kbd>Space</kbd> caída</li>
             <li><kbd>R</kbd> detonar bomba</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd><kbd>Esc</kbd> pausa</li>
             <li><kbd>S</kbd> tema</li>
           </ul>
         </div>
@@ -62,10 +62,40 @@
           <button id="restart-btn">Reiniciar</button>
         </div>
       </div>
+
+      <div id="pause-menu" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pm-title">
+        <div class="overlay-box pause-box">
+          <p id="pm-title">PAUSA</p>
+          <button type="button" class="pm-item" id="pm-resume">Reanudar</button>
+          <button type="button" class="pm-item" id="pm-restart">Reiniciar</button>
+          <button type="button" class="pm-item" id="pm-controls" aria-expanded="false" aria-controls="pm-controls-list">Ver controles</button>
+          <ul id="pm-controls-list" class="pm-controls hidden">
+            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+            <li><kbd>↑</kbd><kbd>X</kbd> rotar</li>
+            <li><kbd>↓</kbd> bajar</li>
+            <li><kbd>Space</kbd> caída</li>
+            <li><kbd>R</kbd> detonar bomba</li>
+            <li><kbd>P</kbd><kbd>Esc</kbd> pausa</li>
+            <li><kbd>S</kbd> tema</li>
+          </ul>
+          <div class="pm-item pm-level" id="pm-level" tabindex="-1" role="group" aria-label="Nivel inicial">
+            <span class="pm-level-label">Nivel inicial</span>
+            <span class="pm-stepper">
+              <button type="button" id="pm-level-dec" tabindex="-1" aria-label="Bajar nivel inicial">◀</button>
+              <span id="pm-level-value">1</span>
+              <button type="button" id="pm-level-inc" tabindex="-1" aria-label="Subir nivel inicial">▶</button>
+            </span>
+          </div>
+          <p class="pm-hint"><kbd>↑</kbd><kbd>↓</kbd> elegir · <kbd>Enter</kbd> aceptar · <kbd>←</kbd><kbd>→</kbd> nivel</p>
+          <p class="pm-hint">El nivel inicial se aplica al reiniciar</p>
+        </div>
+      </div>
     </div>
   </div>
 
   <script src="skins.js"></script>
+  <!-- pause-menu.js va antes de game.js: su listener de teclado (captura) debe correr primero -->
+  <script src="pause-menu.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
