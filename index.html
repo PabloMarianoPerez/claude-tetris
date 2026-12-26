@@ -7,11 +7,16 @@
   <script>
     try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; }
     catch (e) { document.documentElement.dataset.theme = 'dark'; }
+    try { document.documentElement.dataset.skin = localStorage.getItem('skin') || 'retro'; }
+    catch (e) { document.documentElement.dataset.skin = 'retro'; }
   </script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <button id="theme-toggle" type="button" aria-label="Cambiar tema">Tema claro</button>
+  <label id="skin-picker" for="skin-select">Skin
+    <select id="skin-select" aria-label="Elegir skin"></select>
+  </label>
   <div class="wrapper">
     <h1 class="title">TETRIS</h1>
     <div class="game-container">
@@ -88,6 +93,7 @@
     </div>
   </div>
 
+  <script src="skins.js"></script>
   <!-- pause-menu.js va antes de game.js: su listener de teclado (captura) debe correr primero -->
   <script src="pause-menu.js"></script>
   <script src="game.js"></script>
